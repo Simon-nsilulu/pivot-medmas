@@ -83,7 +83,7 @@ def signaux_a7(br):
 
 def signaux_a10(br, a7_fait, v7):
     s = signaux_a7(br) | {"a7_verifie": int(a7_fait)}
-    s["a7_a_change"] = int(a7_fait and v7 is not None and v7.get("answer") and v7["answer"] != br["decision_base"])
+    s["a7_a_change"] = int(bool(a7_fait and v7 is not None and v7.get("answer") and v7["answer"] != br["decision_base"]))
     s["a7_conf"] = ((v7 or {}).get("confidence") or 0) / 100 if a7_fait else 0.0
     return s
 

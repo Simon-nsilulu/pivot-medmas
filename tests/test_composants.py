@@ -123,3 +123,13 @@ def test_v_a2_safeguards():
     ids = {f["id"]: f for f in nf["faits"]}
     assert "F1" in ids and "F2" not in ids and ids["F3"]["negation"] is True
     assert info["stats"]["ajouts"] == 1 and info["stats"]["rejetees"] == 2 and info["substantielle"]
+
+
+def test_signaux_a10_verificateur_illisible():
+    """V_A7 response unreadable (answer None): the signals must still be numbers (bug found at calibration, v1.9.1)."""
+    br = {"fiche": {"faits": []}, "drapeaux": [], "panel": [{"answer": "A", "confidence": 50, "role": "A4"}],
+          "conflit": "AUCUN", "arbitre": None, "decision_base": "A"}
+    for v7 in ({"answer": None, "echec": True}, None, {"answer": "B", "confidence": 70}):
+        s = ct.signaux_a10(br, True, v7)
+        assert all(isinstance(x, (int, float)) for x in s.values())
+    assert ct.signaux_a10(br, True, {"answer": "B"})["a7_a_change"] == 1

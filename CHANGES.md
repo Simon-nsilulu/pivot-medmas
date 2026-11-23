@@ -3,6 +3,24 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.9.1 — 23.11.2026, bug fix during calibration (before gel.json existed)
+
+- `sma/controle.py`, `signaux_a10`: when V_A7's response was unreadable (`answer = None`), the signal `a7_a_change` was
+  `int(None)` and `etalonner.py` crashed. Fixed with `bool()`; no other effect. The bug is in code that only reads the
+  saved results: no model call depends on it, so the calibration runs (`lancer.py`, `rejeu.py`) stay valid and are not
+  rerun. One unit test added (13 tests). Committed before `etalonner.py` was run again.
+
+## v1.9 — 20.11.2026, protocol ready to freeze
+
+- Rerun of the pilot with every verifier on M4 (`--refaire`, 0.06 $): S6 40%; each verification alone A2 0 fixed / 1 broken,
+  A7 3 / 2, A10 2 / 1; V_A2 substantive changes 6% (was 52% with M2); second attempts <= 1% per component; one provider per
+  model on all calls. All rules fixed before the pilot are met (format failures < 5%, panel gap 2 points).
+- Known limits carried into the study: (i) the A2 label for p is rare (3/50 substantive changes), so p_A2 will be estimated
+  from few positives; (ii) 7/50 pilot questions are knowledge questions without case findings (empty sheet), which cannot
+  receive a sheet corruption in study 1; (iii) verifiers occasionally conclude against their own rationale (e.g. case 1646).
+- Procedures (EN/FR): sections 6-7 now use the MedXpertQA calibration/test files and MedQA as shift set.
+- No code change.
+
 ## v1.8 — 20.11.2026, after the final MedXpertQA pilot with the v1.7 panel
 
 - Pilot v1.7 (50 MedXpertQA questions): panel M1 28%, M2 26%, M3 26% (gap 2 points); M4 alone 46%; S6 40%; vote S3 34%,
