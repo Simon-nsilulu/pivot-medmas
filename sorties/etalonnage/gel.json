@@ -1,0 +1,466 @@
+{
+ "date": "2026-11-23T13:11:45",
+ "critere": "Critere_echec_preenregistre_v1.1.md",
+ "critere_sha256": "c21ac61202a2a41e1b76d5451c8846770f4c7b12e2542b0447169c4f07c8867c",
+ "n_etalonnage": 300,
+ "modeles": {
+  "_note": "Panel v1.7 (19.11.2026), chosen from the MedXpertQA pilots: three panel models of comparable accuracy alone (26-32%, gap <= 15 points) and the strongest model (42%) as arbiter and A7 verifier. One provider pinned per model (majority provider of the pilots; check the slug and the quantization on openrouter.ai). Prices are fallbacks only: the cost recorded is the one returned by OpenRouter.",
+  "M1": {
+   "id": "qwen/qwen3-235b-a22b-2507",
+   "famille": "Qwen",
+   "prix_entree": 0.14,
+   "prix_sortie": 0.8,
+   "provider": {
+    "order": [
+     "parasail"
+    ],
+    "allow_fallbacks": false
+   }
+  },
+  "M2": {
+   "id": "meta-llama/llama-4-maverick",
+   "famille": "Meta",
+   "prix_entree": 0.35,
+   "prix_sortie": 1.0,
+   "provider": {
+    "order": [
+     "parasail"
+    ],
+    "allow_fallbacks": false
+   }
+  },
+  "M3": {
+   "id": "deepseek/deepseek-v3.2",
+   "famille": "DeepSeek",
+   "prix_entree": 0.29,
+   "prix_sortie": 0.43,
+   "extra": {
+    "reasoning": {
+     "enabled": false
+    }
+   },
+   "provider": {
+    "order": [
+     "deepinfra"
+    ],
+    "allow_fallbacks": false
+   }
+  },
+  "M4": {
+   "id": "google/gemma-4-31b-it",
+   "famille": "Google",
+   "prix_entree": 0.1,
+   "prix_sortie": 0.34,
+   "provider": {
+    "order": [
+     "kt"
+    ],
+    "allow_fallbacks": false
+   }
+  },
+  "parametres": {
+   "temperature": 0.0,
+   "temperature_echantillons_S1": 0.7,
+   "seed": 2026,
+   "max_tokens": {
+    "A1": 4000,
+    "A2": 1200,
+    "clinicien": 700,
+    "requete": 120,
+    "A8": 700,
+    "V_A7": 700,
+    "V_A10": 600,
+    "debat": 700
+   },
+   "provider": null,
+   "_provider_exemple": {
+    "order": [
+     "deepinfra"
+    ],
+    "allow_fallbacks": false
+   }
+  },
+  "attribution_roles": {
+   "A1": "M1",
+   "A2": "M4",
+   "A4": "M1",
+   "A5": "M2",
+   "A6": "M3",
+   "A8": "M4",
+   "V_A7": "M4",
+   "V_A10": "M4"
+  },
+  "_anciens_modeles_v1.5_v1.6": {
+   "note": "models of the earlier pilots, kept for the record (not used)",
+   "entrees": {
+    "M1": {
+     "id": "qwen/qwen3-30b-a3b-instruct-2507",
+     "famille": "Qwen",
+     "prix_entree": 0.09,
+     "prix_sortie": 0.3,
+     "provider": {
+      "order": [
+       "nebius"
+      ],
+      "allow_fallbacks": false
+     }
+    },
+    "M2": {
+     "id": "meta-llama/llama-3.3-70b-instruct",
+     "famille": "Meta",
+     "prix_entree": 0.1,
+     "prix_sortie": 0.32,
+     "provider": {
+      "order": [
+       "parasail"
+      ],
+      "allow_fallbacks": false
+     }
+    },
+    "M3": {
+     "id": "google/gemma-4-31b-it",
+     "famille": "Google",
+     "prix_entree": 0.1,
+     "prix_sortie": 0.34,
+     "provider": {
+      "order": [
+       "kt"
+      ],
+      "allow_fallbacks": false
+     }
+    },
+    "M4": {
+     "id": "openai/gpt-4o-mini",
+     "famille": "OpenAI",
+     "prix_entree": 0.15,
+     "prix_sortie": 0.6,
+     "provider": {
+      "order": [
+       "openai"
+      ],
+      "allow_fallbacks": false
+     }
+    },
+    "M5": {
+     "id": "deepseek/deepseek-v3.2",
+     "famille": "DeepSeek",
+     "prix_entree": 0.29,
+     "prix_sortie": 0.43,
+     "extra": {
+      "reasoning": {
+       "enabled": false
+      }
+     },
+     "provider": null,
+     "_note": "candidate replacement for the arbiter M4 (pilot only, S0); price = standard rate shown on openrouter.ai on 19.11.2026"
+    },
+    "M6": {
+     "id": "qwen/qwen3-235b-a22b-2507",
+     "famille": "Qwen",
+     "prix_entree": 0.09,
+     "prix_sortie": 0.55,
+     "provider": null,
+     "_note": "candidate replacement for M1 (same family, larger; non-thinking instruct). Price = headline rate on openrouter.ai, 19.11.2026"
+    },
+    "M7": {
+     "id": "meta-llama/llama-4-maverick",
+     "famille": "Meta",
+     "prix_entree": 0.35,
+     "prix_sortie": 1.0,
+     "provider": null,
+     "_note": "candidate replacement for M2 (same family, newer). Price = lowest listed rate on openrouter.ai, 19.11.2026"
+    }
+   }
+  },
+  "_note_roles": "v1.8: every verifier (V_A2, V_A7, V_A10) and the arbiter A8 use M4, the strongest model alone on the pilot: a verifier should be at least as strong as the agents it checks. A5 (textbook clinician) stays on M2."
+ },
+ "modeles_servis_etalonnage": [
+  [
+   "M1",
+   "qwen/qwen3-235b-a22b-2507",
+   "qwen/qwen3-235b-a22b-2507"
+  ],
+  [
+   "M2",
+   "meta-llama/llama-4-maverick",
+   "meta-llama/llama-4-maverick"
+  ],
+  [
+   "M3",
+   "deepseek/deepseek-v3.2",
+   "deepseek/deepseek-v3.2"
+  ],
+  [
+   "M4",
+   "google/gemma-4-31b-it",
+   "google/gemma-4-31b-it"
+  ]
+ ],
+ "empreintes_code_consignes": {
+  "analyse_pilote.py": "22da80f4b0ff245513ccf28e8b8dc97394aea63a44dbcb94d643ff77c1f4eaff",
+  "config\\modeles.json": "1e573b330bb8560c02edf1d726baf10b3caf1450bf9fd563713e7d0a0918936e",
+  "diagnostic_pilote.py": "384a3472842845ec4093105648c03c1db02caf37f205ea242a91909281ca4f3c",
+  "etalonner.py": "a2a32c594e5d7bfcb2d122e2fc9debc44e466a07f8eabb932fc1c2ad4c4b37a8",
+  "etude1.py": "c03621bdba72c17f179ed656b658d75569ede4f3ad686325d00142e1470b9d65",
+  "etude3.py": "32dfd2707a1852f6814960a19521bebb1f510a9393d7ce13385410c11d7b1b16",
+  "injecter.py": "b8f6ab3a4d7885a0b123b7f16b3bb931eb2c734ef7da9ffe87d1c73b360878fd",
+  "lancer.py": "30fb10ec3db8df13b72f0cd04fd0742eae2a2f2bdb3ade25fd644a8cfe1e15ce",
+  "preparer_medxpertqa.py": "476feef9d935fc5d2f7e716c1654e6047bf5b72259843de8907f897744f7abbe",
+  "prompts\\a1_fiche.txt": "89b3a91e1a5742c2ab503dde8d99223394d79fac0979b6a54048575a2f714b1d",
+  "prompts\\a5_clinicien_documente.txt": "b54f1007d781d3689e597e3434b78fac9db1e88bf860f7f8e4e9dbff643a4d96",
+  "prompts\\a5_requete.txt": "e236b14a0f4a22e8f893303ac788e9f86ae78e53ba7bd433f8f246aa7d11ca0d",
+  "prompts\\a8_arbitre.txt": "ecad5e7e3746395c048f7ab5a26d1b57e558868595e53be9f797a56a422faf71",
+  "prompts\\clinicien_direct.txt": "6690dd84466f46ef6d133ec4e0bea9f6e76cb34935f7a0c7f5c8dfd7577da697",
+  "prompts\\contradicteur.txt": "f9009565292512ce184d8999062934289d330cc601b159d45cb5d49ef20dac86",
+  "prompts\\debat_tour2.txt": "ac954348a234e83de5a632b92fa5ba6526f66ca49c69ce7a39282a256a931a56",
+  "prompts\\v_a10_ancrage.txt": "1e81adc3c70ace5c811b658944125d96bfe2b6270789b4e1c3d233add72947bc",
+  "prompts\\v_a2_audit.txt": "ad870d8a2c75d466f5cfce428d534eb9bcec07e55d2867f8f7e63fdc8646f7b5",
+  "prompts\\v_a7_preuves.txt": "0aa8c539ef0a562b0ff438c819fcb0cc9363acfcd4f42c8764a27b6eac584c84",
+  "rejeu.py": "a5f7d190760746bad87058b68e337e45d93006b469557d24ce36628a0a0e0bf1",
+  "sma\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sma\\agents.py": "7b85f5bdb3c741621f3f6419047086e0dd1c4a6b450ebb238b12615c496999af",
+  "sma\\controle.py": "3af39663726b7e48e7952ea0edc8d28f43832efaf30a6b6a5f01d61452f85e1a",
+  "sma\\evaluation.py": "f7f972a9d9cd9c7cff42997c05c39ab84f2da4e03e96739fc916ad1deff314fb",
+  "sma\\llm.py": "44e82911d091de7a70261b2ec47cdf25aa97eb86fd1bedaafe1d37b3fe984fb8",
+  "sma\\mock.py": "b97475429637a4bbab7d019d4cc353d3739265056e9306cd0be993188455d489",
+  "sma\\orchestre.py": "8b9eb8fe4d46130155c8571350547ba094f8ec627bf56d8014ff2bb8d0ee5f0e",
+  "sma\\politique.py": "977754ce6022f52be35983b90e37aa4d92f27d24b2869a6f691b639e2be6cd84",
+  "sma\\recherche.py": "7651ec47b3d12e48ab107bd5197f95e0bf63c8cae7b1044d41cbdfa8ccf9c78a",
+  "sma\\textes.py": "c5807f7be32d2beea7b2fb1f9da3a8f703e6bda232a23b984e848436b2194e12",
+  "sources_a5.py": "126d67b1042e4020376d0171f6b28f3f663542a9687ee1942af211433d45a6c3"
+ },
+ "budget_principal": 1.0,
+ "budget_secondaire": 0.5,
+ "parametres_V": {
+  "A2": {
+   "p": {
+    "cles": [
+     "fiche_vide",
+     "n_citation_absente",
+     "n_drapeaux",
+     "n_faits",
+     "n_negation",
+     "part_drapeaux"
+    ],
+    "coef": [
+     -0.2992602723373615,
+     -0.5421834829579145,
+     0.31316599344039037,
+     0.1282805646459058,
+     0.2803957639795142,
+     0.1483258910282985
+    ],
+    "intercept": -4.151838713488533
+   },
+   "rho": 0.0,
+   "q": 0.7043795620437956,
+   "beta": 0.03636363636363636
+  },
+  "A7": {
+   "p": {
+    "cles": [
+     "alt_a6_soutenue",
+     "arbitre_appele",
+     "arbitre_conf",
+     "arbitre_hors_panel",
+     "avis_illisible",
+     "conf_min",
+     "conf_moy",
+     "conflit_confiance",
+     "conflit_reponse",
+     "fiche_vide",
+     "n_citation_absente",
+     "n_drapeaux",
+     "n_faits",
+     "n_negation",
+     "n_options_distinctes",
+     "part_drapeaux"
+    ],
+    "coef": [
+     0.15653674406377324,
+     0.3867790698477538,
+     -1.061322524215912,
+     -0.49248085808830244,
+     -0.5417673705232212,
+     -0.6253381534382746,
+     -0.25765810507457,
+     0.0,
+     0.3867790698477538,
+     -0.27464790668798916,
+     -0.00012615515620972956,
+     0.04687746392516356,
+     -0.024489540761397262,
+     -0.06735945638682826,
+     -0.10652382019099513,
+     0.21370286571052627
+    ],
+    "intercept": 1.960525352055681
+   },
+   "rho": 1.0,
+   "q": 0.06842105263157895,
+   "beta": 0.09090909090909091
+  },
+  "A10": {
+   "p": {
+    "cles": [
+     "a7_a_change",
+     "a7_conf",
+     "a7_verifie",
+     "alt_a6_soutenue",
+     "arbitre_appele",
+     "arbitre_conf",
+     "arbitre_hors_panel",
+     "avis_illisible",
+     "conf_min",
+     "conf_moy",
+     "conflit_confiance",
+     "conflit_reponse",
+     "fiche_vide",
+     "n_citation_absente",
+     "n_drapeaux",
+     "n_faits",
+     "n_negation",
+     "n_options_distinctes",
+     "part_drapeaux"
+    ],
+    "coef": [
+     0.6076250023832297,
+     -0.6901086039535486,
+     0.552677531835749,
+     0.13867392667971346,
+     0.6640219589167933,
+     -1.5016416441014317,
+     -0.37763643593795165,
+     -0.9056392888450796,
+     -0.883631047717773,
+     -0.31694204000448867,
+     0.0,
+     0.6640219589167933,
+     -0.22866452100685897,
+     -0.047090365320707116,
+     0.06794474590204336,
+     -0.022204195738293204,
+     -0.10856090558042372,
+     -0.197390849556596,
+     0.04937765732518939
+    ],
+    "intercept": 2.2703751589700207
+   },
+   "rho": 1.0,
+   "q": 0.03684210526315789,
+   "beta": 0.07272727272727272
+  }
+ },
+ "lambdas": {
+  "B=1.0|sans=rien": 0.0009418640944987774,
+  "B=1.0|sans=rho": 0.015184189913967285,
+  "B=1.0|sans=q": 0.5901349821682624,
+  "B=1.0|sans=beta": 0.030484927151746694,
+  "B=0.5|sans=rien": 0.010068550341748583,
+  "B=0.5|sans=rho": 0.06491212881324673,
+  "B=0.5|sans=q": 0.6309369990041152,
+  "B=0.5|sans=beta": 0.04310731824493146
+ },
+ "C_fixe": {
+  "point": "A2",
+  "exactitudes_etalonnage": {
+   "A2": 0.3933333333333333,
+   "A7": 0.37666666666666665,
+   "A10": 0.36333333333333334
+  },
+  "definition": "always verify at point k* (best accuracy of a single point on calibration); if B < 1, on a random share B of the cases (seed 2026)"
+ },
+ "C_risque": {
+  "modele": {
+   "cles": [
+    "alt_a6_soutenue",
+    "arbitre_appele",
+    "arbitre_conf",
+    "arbitre_hors_panel",
+    "avis_illisible",
+    "conf_min",
+    "conf_moy",
+    "conflit_confiance",
+    "conflit_reponse",
+    "fiche_vide",
+    "n_citation_absente",
+    "n_drapeaux",
+    "n_faits",
+    "n_negation",
+    "n_options_distinctes",
+    "part_drapeaux"
+   ],
+   "coef": [
+    0.04186667039942078,
+    0.19877094151745708,
+    -0.7509944263773736,
+    -0.09253514612634021,
+    0.0,
+    -0.35809556407859705,
+    -0.2341485964179083,
+    0.0,
+    0.19877094151745708,
+    -0.5391049251934872,
+    -0.06835673797781784,
+    0.09780046339086189,
+    -0.03496506813358272,
+    0.021441706893559367,
+    -0.08044125311760178,
+    -0.09603212418138676
+   ],
+   "intercept": 1.9859307232941943
+  },
+  "ordre_points": [
+   "A2",
+   "A7",
+   "A10"
+  ],
+  "definition": "cases ranked by predicted risk (logistic regression, signals available at A7, branch without verification); up to 3 verifications per case in the order ordre_points, until N x B verifications are used"
+ },
+ "A9": {
+  "cles": [
+   "alt_A6",
+   "arbitre",
+   "confvote_A4",
+   "confvote_A5",
+   "confvote_A6",
+   "finale",
+   "second_A4",
+   "second_A5",
+   "second_A6",
+   "v7",
+   "vote_A4",
+   "vote_A5",
+   "vote_A6"
+  ],
+  "coef": [
+   0.2631752658341245,
+   0.6333228514629655,
+   -0.056162769803855254,
+   0.3382617906264133,
+   -0.0748700863665903,
+   1.3680710622876915,
+   0.6753215447603456,
+   0.6268678222655047,
+   0.01770619111148227,
+   0.04051602652690925,
+   -0.0017081294312552243,
+   0.2219923903834994,
+   0.020580829485376758
+  ],
+  "intercept": -2.838882820214203
+ },
+ "A10": {
+  "seuil_renvoi": Infinity,
+  "taux_erreur_max": 0.1,
+  "taux_unanimite_etalonnage": 0.2866666666666667,
+  "n_etalonnage": 300
+ },
+ "interpretation_critere": {
+  "a": "one-sided bootstrap lower bounds (10,000 resamples, seed 2026), Holm levels over the 2 comparisons (alpha 0.05)",
+  "b": "b > c AND Holm-adjusted exact one-sided McNemar p < 0.05 (strict reading of 'points in the same direction')",
+  "c": "broken = cases correct under S6 (no verification) that became wrong; share of the cases correct under S6",
+  "budget": "mean number of verifications per case on the test set, tolerance +/- 5% around B"
+ },
+ "beta_formule": "gain = p*rho*q - (1-p)*beta - lambda*c (the 02.11 document wrote (1-p)*beta*q; here beta is directly P(correct -> wrong | verification), hence no q)"
+}
