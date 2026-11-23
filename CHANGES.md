@@ -3,6 +3,17 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.10 — 23.11.2026, after calibration, before the test set is opened
+
+- Calibration (`etalonner.py`, first gel.json SHA-256 61e68b7d…): the referral threshold for S8 is infinite: on MedXpertQA
+  (system accuracy about 37%) no threshold keeps the 95% upper bound of the error rate under the frozen target of 10%,
+  so S8 would refer every case. The target is NOT changed.
+- Added to `etude3.py`, as an exploratory analysis declared before the test: a risk-coverage table (accuracy on the 10%,
+  20%, 40%, 60%, 80%, 100% of cases with the highest A9 reliability score), which needs no target error rate. Set labels
+  corrected ("Main test set", "Shift set"); MedXpertQA is now the main set and MedQA the shift set.
+- `etalonner.py` is rerun after this commit so that gel.json records the hash of the final `etude3.py`; the parameters
+  are unchanged (deterministic estimation from the same saved results).
+
 ## v1.9.1 — 23.11.2026, bug fix during calibration (before gel.json existed)
 
 - `sma/controle.py`, `signaux_a10`: when V_A7's response was unreadable (`answer = None`), the signal `a7_a_change` was

@@ -20,6 +20,29 @@ def reconstruire(gel):
     return par, a9, po.ModeleP.importer(gel["C_risque"]["modele"])
 
 
+def scores_finaux(recs, decider, a9):
+    """(A9 reliability score of the final answer, correct?) for each case under the policy."""
+    out = []
+    for r in recs:
+        fin, _, ch = po.suivre(r, decider)
+        br = r["branches"][f"a2={ch[0]}"]
+        opts = [chr(65 + i) for i in range(r["n_options"])]
+        s = 0.0 if fin is None else a9.probas(ct.lignes_options(opts, br["panel"], br["arbitre"], fin, br.get("v7") if ch[1] else None))[opts.index(fin)]
+        out.append((s, int(fin == r["reponse_ref"])))
+    return out
+
+
+def risque_couverture(paires, couvertures=(0.1, 0.2, 0.4, 0.6, 0.8, 1.0)):
+    """Exploratory (added 23.11.2026 after calibration, before the test): accuracy on the share c of cases with the
+    highest reliability score, for several coverages c. Needs no target error rate."""
+    tri = sorted(paires, key=lambda x: -x[0])
+    res = {}
+    for c in couvertures:
+        k = max(1, int(round(c * len(tri))))
+        res[c] = (k, sum(j for _, j in tri[:k]) / k)
+    return res
+
+
 def renvoi(recs, decider, a9, seuil):
     garde, justes = 0, 0
     for r in recs:
@@ -132,10 +155,10 @@ def main():
     seuil = gel["A10"]["seuil_renvoi"]
     L += ["", f"## S8: referral to the physician (frozen threshold {seuil:.3f}, target error rate <= {pct(gel['A10']['taux_erreur_max'])}%)", "",
           "| Set | Cases | Referred | Error on retained cases | 95% upper bound | Shift alert |", "|---|---|---|---|---|---|"]
-    jeux = [("MedQA test", recs)]
+    jeux = [("Main test set", recs)]
     if a.decalage:
         rd, _ = charger(a.decalage)
-        jeux.append(("MedXpertQA shift", [r for r in rd if "a2=1" in r.get("branches", {})]))
+        jeux.append(("Shift set", [r for r in rd if "a2=1" in r.get("branches", {})]))
     res["S8"] = {}
     for nom, R_ in jeux:
         g, j = renvoi(R_, po.politique_v(par, lam), a9, seuil)
@@ -144,6 +167,15 @@ def main():
         err = (g - j) / g if g else float("nan")
         L.append(f"| {nom} | {len(R_)} | {pct(1 - g / len(R_))}% | {pct(err)}% | {pct(ct.borne_sup_cp(g - j, g))}% | {'YES' if al['alerte'] else 'no'} (z = {al['z']:.1f}) |")
         res["S8"][nom] = {"n": len(R_), "gardes": g, "justes_gardes": j, "alerte": al}
+    # exploratory risk-coverage curve (the frozen target of 10% error may be unattainable on a hard benchmark)
+    L += ["", "### Risk-coverage (exploratory, added after calibration and before the test)", "",
+          "Accuracy on the cases with the highest reliability score (A9), keeping a share c of the cases.", "",
+          "| Set | " + " | ".join(f"c = {int(c * 100)}%" for c in (0.1, 0.2, 0.4, 0.6, 0.8, 1.0)) + " |", "|---|" + "---|" * 6]
+    res["risque_couverture"] = {}
+    for nom, R_ in jeux:
+        rc = risque_couverture(scores_finaux(R_, po.politique_v(par, lam), a9))
+        L.append(f"| {nom} | " + " | ".join(f"{pct(v[1])}% (n={v[0]})" for v in rc.values()) + " |")
+        res["risque_couverture"][nom] = {str(c): v for c, v in rc.items()}
     open(os.path.join(a.test, "etude3.md"), "w", encoding="utf-8").write("\n".join(L))
     json.dump(res, open(os.path.join(a.test, "etude3.json"), "w"), indent=1, default=str)
     print("\n".join(L))
