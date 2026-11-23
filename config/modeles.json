@@ -1,0 +1,171 @@
+{
+ "_note": "Panel v1.7 (19.11.2026), chosen from the MedXpertQA pilots: three panel models of comparable accuracy alone (26-32%, gap <= 15 points) and the strongest model (42%) as arbiter and A7 verifier. One provider pinned per model (majority provider of the pilots; check the slug and the quantization on openrouter.ai). Prices are fallbacks only: the cost recorded is the one returned by OpenRouter.",
+ "M1": {
+  "id": "qwen/qwen3-235b-a22b-2507",
+  "famille": "Qwen",
+  "prix_entree": 0.14,
+  "prix_sortie": 0.8,
+  "provider": {
+   "order": [
+    "parasail"
+   ],
+   "allow_fallbacks": false
+  }
+ },
+ "M2": {
+  "id": "meta-llama/llama-4-maverick",
+  "famille": "Meta",
+  "prix_entree": 0.35,
+  "prix_sortie": 1.0,
+  "provider": {
+   "order": [
+    "parasail"
+   ],
+   "allow_fallbacks": false
+  }
+ },
+ "M3": {
+  "id": "deepseek/deepseek-v3.2",
+  "famille": "DeepSeek",
+  "prix_entree": 0.29,
+  "prix_sortie": 0.43,
+  "extra": {
+   "reasoning": {
+    "enabled": false
+   }
+  },
+  "provider": {
+   "order": [
+    "deepinfra"
+   ],
+   "allow_fallbacks": false
+  }
+ },
+ "M4": {
+  "id": "google/gemma-4-31b-it",
+  "famille": "Google",
+  "prix_entree": 0.1,
+  "prix_sortie": 0.34,
+  "provider": {
+   "order": [
+    "kt"
+   ],
+   "allow_fallbacks": false
+  }
+ },
+ "parametres": {
+  "temperature": 0.0,
+  "temperature_echantillons_S1": 0.7,
+  "seed": 2026,
+  "max_tokens": {
+   "A1": 4000,
+   "A2": 1200,
+   "clinicien": 700,
+   "requete": 120,
+   "A8": 700,
+   "V_A7": 700,
+   "V_A10": 600,
+   "debat": 700
+  },
+  "provider": null,
+  "_provider_exemple": {
+   "order": [
+    "deepinfra"
+   ],
+   "allow_fallbacks": false
+  }
+ },
+ "attribution_roles": {
+  "A1": "M1",
+  "A2": "M4",
+  "A4": "M1",
+  "A5": "M2",
+  "A6": "M3",
+  "A8": "M4",
+  "V_A7": "M4",
+  "V_A10": "M4"
+ },
+ "_anciens_modeles_v1.5_v1.6": {
+  "note": "models of the earlier pilots, kept for the record (not used)",
+  "entrees": {
+   "M1": {
+    "id": "qwen/qwen3-30b-a3b-instruct-2507",
+    "famille": "Qwen",
+    "prix_entree": 0.09,
+    "prix_sortie": 0.3,
+    "provider": {
+     "order": [
+      "nebius"
+     ],
+     "allow_fallbacks": false
+    }
+   },
+   "M2": {
+    "id": "meta-llama/llama-3.3-70b-instruct",
+    "famille": "Meta",
+    "prix_entree": 0.1,
+    "prix_sortie": 0.32,
+    "provider": {
+     "order": [
+      "parasail"
+     ],
+     "allow_fallbacks": false
+    }
+   },
+   "M3": {
+    "id": "google/gemma-4-31b-it",
+    "famille": "Google",
+    "prix_entree": 0.1,
+    "prix_sortie": 0.34,
+    "provider": {
+     "order": [
+      "kt"
+     ],
+     "allow_fallbacks": false
+    }
+   },
+   "M4": {
+    "id": "openai/gpt-4o-mini",
+    "famille": "OpenAI",
+    "prix_entree": 0.15,
+    "prix_sortie": 0.6,
+    "provider": {
+     "order": [
+      "openai"
+     ],
+     "allow_fallbacks": false
+    }
+   },
+   "M5": {
+    "id": "deepseek/deepseek-v3.2",
+    "famille": "DeepSeek",
+    "prix_entree": 0.29,
+    "prix_sortie": 0.43,
+    "extra": {
+     "reasoning": {
+      "enabled": false
+     }
+    },
+    "provider": null,
+    "_note": "candidate replacement for the arbiter M4 (pilot only, S0); price = standard rate shown on openrouter.ai on 19.11.2026"
+   },
+   "M6": {
+    "id": "qwen/qwen3-235b-a22b-2507",
+    "famille": "Qwen",
+    "prix_entree": 0.09,
+    "prix_sortie": 0.55,
+    "provider": null,
+    "_note": "candidate replacement for M1 (same family, larger; non-thinking instruct). Price = headline rate on openrouter.ai, 19.11.2026"
+   },
+   "M7": {
+    "id": "meta-llama/llama-4-maverick",
+    "famille": "Meta",
+    "prix_entree": 0.35,
+    "prix_sortie": 1.0,
+    "provider": null,
+    "_note": "candidate replacement for M2 (same family, newer). Price = lowest listed rate on openrouter.ai, 19.11.2026"
+   }
+  }
+ },
+ "_note_roles": "v1.8: every verifier (V_A2, V_A7, V_A10) and the arbiter A8 use M4, the strongest model alone on the pilot: a verifier should be at least as strong as the agents it checks. A5 (textbook clinician) stays on M2."
+}

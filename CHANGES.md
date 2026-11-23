@@ -1,0 +1,95 @@
+# Changes (before any calibration or test run)
+
+All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
+sets. They must be reported in the paper as pilot-driven adjustments.
+
+## v1.8 — 20.11.2026, after the final MedXpertQA pilot with the v1.7 panel
+
+- Pilot v1.7 (50 MedXpertQA questions): panel M1 28%, M2 26%, M3 26% (gap 2 points); M4 alone 46%; S6 40%; vote S3 34%,
+  open debate S5 26%. Unanimous panel correct in 23.8% of the 21 unanimous cases. Raw effect of each verification alone:
+  A2 1 fixed / 1 broken; A7 (verifier M4) 3 / 2; A10 (verifier M3) 4 / 6. In the earlier pilot, V_A10 run by Gemma had
+  given 8 / 0. V_A2 run by M2 changed 52% of sheets substantively (29 negation changes), against 18% with the previous M2.
+- Design rule applied (stated before looking at test data): every verifier is at least as strong as the agents it checks.
+  V_A2 and V_A10 move to M4, like the arbiter A8 and V_A7. A5 stays on M2.
+- `--refaire` option in `lancer.py` and `rejeu.py`: recompute saved cases; unchanged calls come from the cache.
+
+## v1.7 — 19.11.2026 (night), panel chosen from the candidate test
+
+- S0 alone on the same 50 MedXpertQA questions: DeepSeek V3.2 32%, Qwen3-235B-A22B-2507 28%, Llama-4-Maverick 26%,
+  Gemma-4-31B 42% (previous run), GPT-4o-mini 16%, Llama-3.3-70B 16%, Qwen3-30B-A3B 10% (chance level = 10%).
+- New assignment: M1 = Qwen3-235B-A22B-2507, M2 = Llama-4-Maverick, M3 = DeepSeek V3.2 (panel: gap 6 points, within the
+  15-point rule), M4 = Gemma-4-31B (arbiter A8 and verifier V_A7: the strongest model judges the others). GPT-4o-mini and
+  the two weakest models are removed. Roles per model are unchanged (`attribution_roles`). Four families: Qwen, Meta,
+  DeepSeek, Google.
+- Providers pinned: parasail (M1, M2), deepinfra (M3), kt (M4). DeepSeek V3.2 gave 28% then 32% on the same questions in two
+  runs served by different providers, which shows why pinning matters.
+- A1 prompt: no fact from an absence of mention ("no mention of pain" was still produced once); knowledge questions without
+  case findings give an empty sheet. The 7 empty sheets of the MedXpertQA pilot were all such questions (11-44 words).
+- Data: `medxpertqa_etalonnage.jsonl` (300) and `medxpertqa_test.jsonl` (500) generated with `preparer_medxpertqa.py --tout`;
+  the four MedXpertQA files are pairwise disjoint. Hashes in `Critere_echec_preenregistre_v1.2_PROJET.md`.
+- Draft criterion v1.2 (MedXpertQA as main benchmark, MedQA as shift set, new panel, strict reading of condition (b),
+  secondary comparison with the best single model). Not in force until validated and dated.
+
+## v1.6 — 19.11.2026 (night), after the MedXpertQA pilot
+
+- Pilot on 50 MedXpertQA-R questions (10 options, chance = 10%): S0 accuracy M1 10%, M2 16%, M3 42%, M4 16%, M5 28%;
+  S6 24%. The gap between panel models (32 points) exceeds the 15-point rule fixed before the pilot.
+- New candidate entries in `config/modeles.json`: `M6` = `qwen/qwen3-235b-a22b-2507` (candidate for M1, same family,
+  non-thinking instruct) and `M7` = `meta-llama/llama-4-maverick` (candidate for M2, same family). Prices: openrouter.ai, 19.11.2026.
+- `analyse_pilote.py` lists every model run in S0 (S0-only runs with `--configs S0 --s0 ...` are supported).
+
+## v1.5 — 19.11.2026 (evening), after the pilot diagnostic
+
+**A1 (case sheet)**
+- `max_tokens.A1` 1500 → 4000: 4 of 50 sheets were cut at 1500 tokens (`finish_reason = length`) in both attempts.
+- Prompt: the realistic example ("A 67-year-old man", "denies chest pain") was replaced by neutral placeholders. The model
+  had copied "denies chest pain" into sheets of cases that do not contain it (medqa-1025, medqa-1133).
+- Prompt: precise definition of `negation` (pertinent negative only; a present finding phrased negatively, e.g.
+  "does not respond to commands", is named positively with negation = false); single-number `valeur` (systolic for a blood
+  pressure); texts without a patient (experiment, situation) are extracted as facts of type `autre`.
+- An empty fact list is now accepted as a valid answer (reported, not retried): 2 pilot questions describe no patient.
+
+**A2 rule-based check**
+- `negation_incoherente` is now raised only for (i) negation = false with a strong denial pattern in the quote
+  ("denies", "negative for", "no history of", …) or (ii) negation = true without any negation cue. The previous rule
+  flagged every quote containing "not"/"no", including present findings ("does not swing his arms"), and V_A2 then
+  wrongly turned them into negated facts.
+
+**V_A2 (audit of the sheet)**
+- Prompt: what counts as an error; flags are described as possibly false alarms; no cosmetic rewriting of quotes;
+  additions only if clearly important.
+- Code safeguards: a corrected or added fact is accepted only if its quote is a verbatim span of the case; a fact whose own
+  quote is in the case cannot be deleted or replaced by an ungrounded fact (refused and counted).
+- New field `substantielle` (deletion, negation change or value change). It replaces `modifiee` as the label used by
+  `etalonner.py` to estimate p at A2 (`modifiee` was true in 78% of pilot cases, mostly because of quote edits and additions).
+
+**V_A7 (textbook verification)**
+- Prompt: the first candidate is the panel's provisional answer; keep it unless the evidence clearly favours the alternative.
+- Code rule: only the two candidates are allowed (an answer outside them is replaced by the provisional answer and recorded
+  in `hors_candidats`). Pilot: 5 correct answers broken, 0 fixed; one change went to an option outside the candidates.
+
+**V_A10 (quote-grounded check)**
+- The JSON fields are now in the order rationale → quotes → verdict. In the pilot, the verifier returned SWITCH while its
+  rationale concluded "Option A is correct. I will KEEP" (medqa-498).
+
+**Case text**
+- `texte_cas()` removes the "Answer Choices: (A) …" block that MedXpertQA embeds in the question, so that agents do not
+  extract the options as facts and V_A10 quotes cannot be grounded in the options. No effect on MedQA questions.
+
+**Models and providers**
+- One provider pinned per model (`provider` in `config/modeles.json`, `allow_fallbacks: false`): nebius (M1), parasail (M2),
+  kt (M3), openai (M4) — the majority providers of the pilot. The slugs must be checked on openrouter.ai.
+- New entry `M5` = `deepseek/deepseek-v3.2` (reasoning switched off through `extra`), candidate replacement for the arbiter M4,
+  tested alone with `lancer.py --s0 M1,M2,M3,M4,M5`.
+
+**Data**
+- `preparer_medxpertqa.py` and `donnees/medxpertqa_pilote.jsonl` (50 questions, SHA-256
+  `9e52c6c5b5c563947f268d96b3056b81653687628a6dac726417c0eb4231259c`), drawn from the same seeded order as the shift set and
+  disjoint from it. Used only to measure the ceiling effect; the choice of the main benchmark is pending (criterion v1.2).
+
+**Tools**
+- `diagnostic_pilote.py`; `analyse_pilote.py` shows the cost source, the V_A2 operations and the candidate arbiter M5.
+- Two new unit tests (negation rule, V_A2 safeguards): 12 tests.
+
+## v1.1 – v1.4 — 19.11.2026
+English documentation; resumable download of the A5 corpus; per-model provider option; cost source in the pilot report.
