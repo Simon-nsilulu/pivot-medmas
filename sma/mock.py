@@ -25,6 +25,9 @@ def _trouver_cas(texte):
     for d in _registre():
         if texte_cas(d)[:300] in texte:
             return d
+    for d in _registre():   # case text absent (sheet-only condition): identify the case by its option texts
+        if all(f"{k}. {v}" in texte for k, v in d["options"].items()):
+            return d
     return None
 
 

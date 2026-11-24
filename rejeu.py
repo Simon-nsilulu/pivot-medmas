@@ -5,6 +5,12 @@ and replay the downstream part after ONE intervention:
   fiche    : corruption of one fact of the sheet (injecter.py: NEGATION, SUPPRESSION, VALEUR, AJOUT), transfer A1 -> panel
   message  : the opinion of ONE clinician (drawn with a per-case seed) is replaced by a wrong option, transfer panel -> A8/A9
   placebo  : the facts of the sheet are only reordered (change without content): measures the noise of the replay
+Exploratory types (added 24.11.2026, after calibration, on the calibration set only):
+  placebo2    : a second, independent reordering of the facts (variability of the noise)
+  fiche_seule : the agents downstream of A1 see ONLY the case sheet and the question sentence, not the full case text;
+                original, corrupted (same corruption as 'fiche') and placebo sheets are replayed under this condition
+                (direct test of the compensation hypothesis)
+Records already saved are completed, not overwritten: only the requested types that are missing are computed.
 Option --v_a2: the corrupted sheet is also passed to V_A2 and we record whether the corruption is repaired (estimate of q at A2).
 
   python rejeu.py --donnees donnees/medqa_etalonnage.jsonl --sortie sorties/etalonnage --types fiche,message,placebo --v_a2
@@ -18,6 +24,15 @@ sys.path.insert(0, RACINE)
 
 def rng(*k):
     return random.Random(int(hashlib.md5("|".join(k).encode()).hexdigest(), 16) % 2 ** 32)
+
+
+def phrase_question(cas):
+    """Last sentence of the case text that ends with '?' (the question itself); fallback: last sentence."""
+    import re
+    from sma.textes import texte_cas
+    phrases = re.split(r"(?<=[.?!])\s+", texte_cas(cas).strip())
+    q = [x for x in phrases if x.rstrip().endswith("?")]
+    return (q[-1] if q else phrases[-1]).strip()
 
 
 def reparee(cas, fiche_orig, info, fiche_apres):
@@ -44,7 +59,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--donnees", required=True)
     p.add_argument("--sortie", required=True, help="output folder of a lancer.py run")
-    p.add_argument("--types", default="fiche,message,placebo")
+    p.add_argument("--types", default="fiche,message,placebo", help="fiche,message,placebo (preregistered); placebo2,fiche_seule (exploratory)")
     p.add_argument("--drapeaux", default="visibles", choices=["visibles", "masques"],
                    help="masques: the agents do not see the flags of the rule-based check (rule-based A2 disabled)")
     p.add_argument("--v_a2", action="store_true")
@@ -82,16 +97,20 @@ def main():
     def un(k):
         i = ids[k]
         sortie = os.path.join(dossier, i + ".json")
-        if os.path.exists(sortie) and not a.refaire:
+        ancien = json.load(open(sortie, encoding="utf-8")) if os.path.exists(sortie) else {}
+        todo = [t for t in types if a.refaire or t not in ancien]
+        if not todo:
             return
         c, rec = cas[i], recs[i]
         br0 = rec["branches"]["a2=0"]
         fiche0 = br0["fiche"]
-        r = {"id": i, "reponse_ref": c["reponse_ref"], "decision_orig": br0["decision_base"], "drapeaux": a.drapeaux}
+        r = dict(ancien)
+        r.update({"id": i, "reponse_ref": c["reponse_ref"], "decision_orig": br0["decision_base"], "drapeaux": a.drapeaux})
+        types_ici = todo
         if a.drapeaux == "masques":  # reference without flags, for a like-for-like comparison
             b = branche(cl, c, fiche0, [])
             r["decision_orig"] = b["decision_base"]
-        if "fiche" in types and fiche0["faits"]:
+        if "fiche" in types_ici and fiche0["faits"]:
             autre = recs[ids[(k + 1) % len(ids)]]["branches"]["a2=0"]["fiche"]  # plausible fact taken from another case
             fc, info = injecter.corrompre(fiche0, i, autre)
             if info:
@@ -102,7 +121,7 @@ def main():
                     f2, inf2 = ag.v_a2(cl, c, fc, ag.a2_code(c, fc))
                     r["fiche"]["v_a2_repare"] = reparee(c, fiche0, info, f2)
                     r["fiche"]["v_a2_modifiee"] = inf2.get("modifiee")
-        if "message" in types:
+        if "message" in types_ici:
             panel = copy.deepcopy(br0["panel"])
             g = rng("message", i)
             j = g.randrange(len(panel))
@@ -114,11 +133,29 @@ def main():
             arb = ag.a8_arbitre(cl, c, fiche0, br0["drapeaux"], panel) if conflit == "REPONSE" else None
             r["message"] = {"cible": panel[j]["role"], "option_injectee": nouveau, "conflit": conflit,
                             "decision": ct.decision_s6(panel, arb)}
-        if "placebo" in types and fiche0["faits"]:
+        if "placebo" in types_ici and fiche0["faits"]:
             fp = copy.deepcopy(fiche0)
             rng("placebo", i).shuffle(fp["faits"])
             b = branche(cl, c, fp, drap(c, fp))
             r["placebo"] = {"decision": b["decision_base"]}
+        if "placebo2" in types_ici and fiche0["faits"]:
+            fp = copy.deepcopy(fiche0)
+            rng("placebo2", i).shuffle(fp["faits"])
+            b = branche(cl, c, fp, drap(c, fp))
+            r["placebo2"] = {"decision": b["decision_base"]}
+        if "fiche_seule" in types_ici and fiche0["faits"]:
+            c_fs = dict(c, question=phrase_question(c))      # agents see the question sentence + the sheet only
+            autre = recs[ids[(k + 1) % len(ids)]]["branches"]["a2=0"]["fiche"]
+            fc, info = injecter.corrompre(fiche0, i, autre)    # same corruption as in type 'fiche' (seeded per case)
+            fp = copy.deepcopy(fiche0)
+            rng("placebo", i).shuffle(fp["faits"])              # same reordering as in type 'placebo'
+            fs = {"question_seule": c_fs["question"]}
+            fs["orig"] = branche(cl, c_fs, fiche0, drap(c, fiche0))["decision_base"]
+            if info:
+                fs["info"] = info
+                fs["corrompue"] = branche(cl, c_fs, fc, drap(c, fc))["decision_base"]
+            fs["placebo"] = branche(cl, c_fs, fp, drap(c, fp))["decision_base"]
+            r["fiche_seule"] = fs
         json.dump(r, open(sortie, "w", encoding="utf-8"), ensure_ascii=False)
 
     with ThreadPoolExecutor(max_workers=a.workers) as ex:

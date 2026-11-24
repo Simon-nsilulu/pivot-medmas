@@ -3,6 +3,16 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.11 — 24.11.2026, exploratory complements to study 1 (calibration set only)
+
+- Not preregistered; added after the study 1 results, for the AIDM paper; they do not touch gel.json, the test set or the
+  preregistered replay results (checked: existing `fiche`, `message`, `placebo` entries are left identical).
+- `rejeu.py`: new types `placebo2` (second independent reordering, to measure the variability of the noise) and
+  `fiche_seule` (agents downstream of A1 see only the case sheet and the question sentence; original, same corruption and
+  same placebo replayed). Saved records are now completed instead of overwritten.
+- New `etude1_complements.py` (writes etude1_complements.md/.json; etude1.md/.json are not modified).
+- `sma/mock.py`: identifies the case by its options when the case text is absent (simulated mode only).
+
 ## v1.10 — 23.11.2026, after calibration, before the test set is opened
 
 - Calibration (`etalonner.py`, first gel.json SHA-256 61e68b7d…): the referral threshold for S8 is infinite: on MedXpertQA
