@@ -3,6 +3,13 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.13 — 25.11.2026 (preregistration before the test run)
+- `Critere_echec_preenregistre_v1.3.md`: points 1–10 of v1.2 unchanged; new confirmatory hypothesis H2 (instability of
+  the S6 decision under two placebo reorderings predicts its error; AUROC of u = 1[k ≥ 1], success if the bootstrap
+  2.5th percentile > 0.5, alpha 0.025 one-sided; inconclusive if < 30 errors or < 30 unstable cases).
+- `stabilite.py` section 5: implementation of the H2 decision rule and of its secondary analyses. Binary score chosen on
+  the calibration set (AUROC 0.587 binary vs 0.579 ordinal).
+
 ## v1.12 — 25.11.2026 (exploratory, calibration set only, no API call)
 - New `stabilite.py`: is the instability of the decision under placebo reorderings a signal of error, and does it add
   information to clinician disagreement? Accuracy by number of reorderings that change the decision (k = 0/1/2),

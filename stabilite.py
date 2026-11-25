@@ -1,4 +1,5 @@
-"""Exploratory analysis (added 25.11.2026, calibration set only, NOT preregistered, no API call).
+"""Instability of the decision as an error signal (v1.12 exploratory on calibration; v1.13 adds the decision rule of H2,
+preregistered in criterion v1.3 and binding only on the MedXpertQA test set). No API call.
 
 Question: is the instability of the decision under a content-preserving perturbation (placebo reordering of the
 case-sheet facts) a signal of error, and does it add information to the usual signal (disagreement of the clinicians)?
@@ -118,6 +119,42 @@ def main():
           "clinician disagreement (compare the 'unanimous and stable' and 'unanimous but unstable' rows). Section 4 is a "
           "known baseline (permutation self-consistency) and is not a contribution by itself."]
     res["vote"] = {"exactitude_vote": float(jv.mean()), **{k_: (float(v) if isinstance(v, float) else v) for k_, v in m.items()}}
+    # 5. preregistered decision rule for H2 (criterion v1.3); computed on any folder, binding only on the test set
+    g = np.random.default_rng(2026)
+    n = len(R)
+    k1 = (d1 != d0).astype(int)
+    dis = 1 - unan
+    u = (k >= 1).astype(int)  # primary score fixed on calibration: unstable under at least one of the two reorderings
+    a_k, a_k1, a_d, a_ord = auroc(u, err), auroc(k1, err), auroc(dis, err), auroc(k, err)
+    lo_k, _ = ic_auroc(u, err)
+    diffs = []
+    for _ in range(10000):
+        idx = g.integers(0, n, n)
+        x, y = auroc(u[idx], err[idx]), auroc(dis[idx], err[idx])
+        if x == x and y == y:
+            diffs.append(x - y)
+    m_ = int((k >= 1).sum())
+    ordre = g.permutation(n)
+    cand = [i for i in ordre if dis[i] == 1] + [i for i in ordre if dis[i] == 0]
+    gard_d = np.ones(n, bool); gard_d[cand[:m_]] = False
+    gard_s = k == 0
+    acc_s = float(juste[gard_s].mean()) if gard_s.any() else float("nan")
+    acc_d = float(juste[gard_d].mean()) if gard_d.any() else float("nan")
+    n_err, n_inst = int(err.sum()), m_
+    concluant = n_err >= 30 and n_inst >= 30
+    succes = concluant and lo_k > 0.5
+    L += ["", "## 5. Decision rule of hypothesis H2 (criterion v1.3; binding only on the test set)", "",
+          f"Errors: {n_err}; unstable cases: {n_inst} (both must be ≥ 30, otherwise INCONCLUSIVE).",
+          f"Primary: AUROC of the binary instability u = 1[k ≥ 1] = {a_k:.3f}; one-sided lower 97.5% bound (bootstrap 2.5th percentile) = {lo_k:.3f}. "
+          f"H2 {'SUPPORTED' if succes else ('NOT SUPPORTED' if concluant else 'INCONCLUSIVE')} (rule: bound > 0.5).",
+          f"Secondary: AUROC ordinal k = {a_ord:.3f}; single probe (placebo 1 only) = {a_k1:.3f}; AUROC disagreement = {a_d:.3f}; "
+          f"difference AUROC(u) − AUROC(disagreement) = {a_k - a_d:+.3f} [{np.quantile(diffs, .025):+.3f}; {np.quantile(diffs, .975):+.3f}].",
+          f"Secondary: abstaining on the same number of cases ({m_}), accuracy on retained cases: stability-gated {pct(acc_s)}%, "
+          f"disagreement-gated {pct(acc_d)}% (disagreement cases removed first, seeded random order)."]
+    res["H2"] = {"n_erreurs": n_err, "n_instables": n_inst, "auroc_u": a_k, "auroc_k_ordinal": a_ord, "borne_inf": lo_k, "auroc_k1": a_k1, "auroc_desaccord": a_d,
+                 "diff_ic": [float(np.quantile(diffs, .025)), float(np.quantile(diffs, .975))],
+                 "exactitude_gardes_stabilite": acc_s, "exactitude_gardes_desaccord": acc_d,
+                 "verdict": "SOUTENUE" if succes else ("NON SOUTENUE" if concluant else "NON CONCLUANT")}
     open(os.path.join(a.sortie, "stabilite.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     json.dump(res, open(os.path.join(a.sortie, "stabilite.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("\n".join(L))
