@@ -3,6 +3,13 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.12 — 25.11.2026 (exploratory, calibration set only, no API call)
+- New `stabilite.py`: is the instability of the decision under placebo reorderings a signal of error, and does it add
+  information to clinician disagreement? Accuracy by number of reorderings that change the decision (k = 0/1/2),
+  crossing with unanimity, AUROC with bootstrap CI, selective answering on stable cases, and majority vote over
+  {original, placebo 1, placebo 2} (known baseline). Reads existing files only; writes `stabilite.md` / `stabilite.json`.
+- Not preregistered. Any confirmatory use on the test set must be added to the criterion v1.2 BEFORE the test run.
+
 ## v1.11 — 24.11.2026, exploratory complements to study 1 (calibration set only)
 
 - Not preregistered; added after the study 1 results, for the AIDM paper; they do not touch gel.json, the test set or the
@@ -132,3 +139,4 @@ sets. They must be reported in the paper as pilot-driven adjustments.
 
 ## v1.1 – v1.4 — 19.11.2026
 English documentation; resumable download of the A5 corpus; per-model provider option; cost source in the pilot report.
+
