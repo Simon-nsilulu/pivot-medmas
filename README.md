@@ -1,10 +1,12 @@
 # sma-fiab
 
 Multi-agent LLM system for medical decision support, built as the experimental instrument of a PhD thesis on the
-reliability of multi-agent LLM systems (text benchmark: MedQA, MedXpertQA). Version 1.0, 19 November 2026, before the pilot.
+reliability of multi-agent LLM systems (text benchmarks: MedXpertQA, MedQA). Pilots: 19 November 2026; calibration:
+23 November 2026; single preregistered test run: 25–27 November 2026.
 
+- **To verify or reproduce the results of the papers, see `REPRODUCIBILITY.md`.**
 - Step-by-step instructions: `PROCEDURE.md` (English) / `PROCEDURE_FR.md` (French).
-- Tested only in simulated mode (`--simule`). Figures produced in simulated mode have no scientific value.
+- Simulated mode (`--simule`) is for testing only; figures produced in simulated mode have no scientific value.
 - OpenRouter key: environment variable `OPENROUTER_API_KEY`, never stored in a file.
 
 ## Quick start
