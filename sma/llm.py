@@ -62,8 +62,12 @@ class Client:
         m = self.cfg[role_modele]
         return (pt * m["prix_entree"] + ct * m["prix_sortie"]) / 1e6
 
-    def appeler(self, modele, messages, composant, cas_id, max_tokens=700, temperature=None, echantillon=0, meta=None):
-        """modele = 'M1'..'M4'. Returns the response text. echantillon distinguishes the S1 samples."""
+    def appeler(self, modele, messages, composant, cas_id, max_tokens=700, temperature=None, echantillon=0, meta=None,
+                variante=None):
+        """modele = 'M1'..'M4'. Returns the response text. echantillon distinguishes the S1 samples.
+        variante (v1.17): a label sent in the OpenRouter 'user' field. It does not change the generation but changes
+        the cache key, so an identical request can be paid again on purpose (determinism check of study 3).
+        With variante=None the request body, and therefore every existing cache entry, is unchanged."""
         p = self.cfg["parametres"]
         corps = {"model": self.cfg[modele]["id"], "messages": messages, "max_tokens": max_tokens,
                  "temperature": p["temperature"] if temperature is None else temperature,
@@ -72,6 +76,10 @@ class Client:
         if fournisseur:
             corps["provider"] = fournisseur
         corps.update(self.cfg[modele].get("extra", {}))   # per-model extra request fields (e.g. reasoning switched off)
+        if variante is not None:
+            corps["user"] = f"sma-fiab-{variante}"
+        if not self.simule and str(self.cfg[modele].get("id", "")).startswith("A_CHOISIR"):
+            raise SystemExit(f"Model {modele} is not chosen yet in config/modeles.json (id = A_CHOISIR).")
         cle = empreinte(corps)
         fcache = os.path.join(self.cache_dir, cle[:2], cle + ".json")
         if os.path.exists(fcache):

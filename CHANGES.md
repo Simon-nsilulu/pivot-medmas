@@ -3,6 +3,24 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.17 — 30.11.2026 (study 3: PIVOT, before any call on the development set)
+- New `sma/pivot.py`: causal targeting of verification in inter-agent messages. The advisors' opinions become anonymous
+  notes split into sentences; the decider (M4) answers blind and with the notes; on a revision, 32 random sentence
+  ablations + 8 held-out, a sparse logistic surrogate, at most 3 candidate sentences, confirmation by removal, two form
+  placebos, isolated verification of the candidates by an independent verifier MV, repair, and a matched-budget random
+  control. Stance-only and reflection controls are recorded for the PCRA ablation.
+- New prompts `pivot_decideur.txt` (role PIV_D) and `pivot_verificateur.txt` (role PIV_V).
+- New `pivot.py` (runner with resume, simulated mode, budget limit, determinism check) and `pivot_analyse.py`
+  (all variants from one record per case, P1, P5, fidelity, cost, feasibility stop rule).
+- `config/modeles.json`: roles PIV_D (M4) and PIV_V (MV); entry MV left as A_CHOISIR, real runs refuse to start until it
+  is filled. `sma/llm.py`: optional `variante` (OpenRouter `user` field) to bypass the cache on purpose; requests without
+  it are byte-identical, so every existing cache entry stays valid. `sma/mock.py`: simulated PIV_V answers.
+- `preparer_medxpertqa.py`: files are now written with LF line endings on every OS (on Windows the text mode wrote CRLF,
+  so the regenerated pilot file differed in bytes from the committed one). `--dev`: development set = the next 300 questions of the frozen order; the confirmatory
+  reserve is only counted, not written.
+- `Critere_faisabilite_PIVOT_v1.md`: feasibility stop rule fixed before the run. `tests/test_pivot.py`: 6 tests,
+  including an end-to-end case where a planted pivot sentence is found, confirmed, contradicted and repaired.
+
 ## v1.16 — 30.11.2026 (exploratory, no API call, preparation of study 3)
 - New `oracle_consensus.py`: accuracy of S6 and of M4 alone by unanimity of the panel, and oracle bound of a rule
   choosing between them case by case. Reads existing outputs only.

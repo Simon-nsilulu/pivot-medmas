@@ -79,6 +79,11 @@ def repondre(corps, modele):
         texte = json.dumps({"corrections": corr, "faits_manquants": [], "remarque": "mock"})
     elif role == "A5_QUERY":
         texte = json.dumps({"query": " ".join(texte_cas(cas).split()[-12:])})
+    elif role == "PIV_V":
+        u = r.random()
+        verdict = "CONTRADICTED" if u < 0.2 else ("SUPPORTED" if u < 0.6 else "UNVERIFIABLE")
+        texte = json.dumps({"verdict": verdict, "passages": [1] if verdict != "UNVERIFIABLE" else [],
+                            "case_quote": "", "rationale": "mock"})
     elif role == "V_A10":
         ph = _phrases(texte_cas(cas))
         if r.random() < 0.15 and ph:

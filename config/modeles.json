@@ -53,6 +53,19 @@
    "allow_fallbacks": false
   }
  },
+ "MV": {
+  "id": "mistralai/mistral-medium-3-5",
+  "famille": "Mistral",
+  "prix_entree": 1.5,
+  "prix_sortie": 7.5,
+  "extra": {
+   "reasoning": {
+    "enabled": false
+   }
+  },
+  "provider": null,
+  "_note": "Study 3 (PIVOT) independent verifier, chosen by S. Nsilulu on 30.11.2026 (openrouter.ai: Mistral Medium 3.5, 128B dense, released 30.04.2026, 1.50 $/M input, 7.50 $/M output; one provider only, so no routing; the serving provider is recorded in the call log). Family different from Qwen, Meta, DeepSeek and Google. Reasoning switched off as for DeepSeek, to be checked on the first real calls (non-empty answers)."
+ },
  "parametres": {
   "temperature": 0.0,
   "temperature_echantillons_S1": 0.7,
@@ -65,7 +78,9 @@
    "A8": 700,
    "V_A7": 700,
    "V_A10": 600,
-   "debat": 700
+   "debat": 700,
+   "PIV_D": 500,
+   "PIV_V": 400
   },
   "provider": null,
   "_provider_exemple": {
@@ -83,7 +98,9 @@
   "A6": "M3",
   "A8": "M4",
   "V_A7": "M4",
-  "V_A10": "M4"
+  "V_A10": "M4",
+  "PIV_D": "M4",
+  "PIV_V": "MV"
  },
  "_anciens_modeles_v1.5_v1.6": {
   "note": "models of the earlier pilots, kept for the record (not used)",

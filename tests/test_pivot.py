@@ -1,0 +1,90 @@
+"""Unit tests of study 3 (PIVOT), no model call: python -m pytest -q tests"""
+import json, os, re, sys
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RACINE)
+os.environ.setdefault("CORPUS_A5", os.path.join(RACINE, "corpus_mini"))
+from sma import pivot as pv
+from sma.llm import charger_modeles
+
+CAS = {"id": "t-pivot", "question": "A 67-year-old man has fever of 39.2 C and a productive cough. What is the diagnosis?",
+       "options": {"A": "Pneumonia", "B": "Myocardial infarction", "C": "Renal failure"}, "reponse_ref": "A"}
+BR = {"fiche": {"faits": [{"id": "F1", "nom": "fever"}]},
+      "panel": [{"answer": "B", "rationale": "Troponin is typically normal in pneumonia. PIVOTAL chest pain radiates to the arm. F1 is minor."},
+                {"answer": "A", "rationale": "Fever and cough point to infection. Consolidation is likely."},
+                {"answer": "B", "rationale": "Age is a cardiac risk factor."}],
+      "conflit": "REPONSE", "decision_base": "B"}
+REC = {"branches": {"a2=0": BR}, "S0": {"M4": {"answer": "A"}}}
+
+
+def test_phrases_et_fusion():
+    assert pv.phrases("First claim here. Second claim there. Ok.") == ["First claim here.", "Second claim there. Ok."]
+    assert pv.phrases("") == []
+
+
+def test_unites_anonymes_et_faits_expanses():
+    notes, U = pv.unites(CAS, BR)
+    assert len(notes) == 3 and len(U) == 6
+    assert any("F1 (fever)" in u["texte"] for u in U)
+    assert pv.unites(CAS, BR) == (notes, U)          # order fixed per case
+
+
+def test_bloc_masque_remplacement_annotation():
+    notes, U = pv.unites(CAS, BR)
+    j = next(i for i, u in enumerate(U) if "PIVOTAL" in u["texte"])
+    m = [1] * len(U); m[j] = 0
+    assert "PIVOTAL" not in pv.bloc(CAS, notes, U, masque=m)
+    assert "favours option B" in pv.bloc(CAS, notes, U, masque=[0] * len(U))   # stance lines kept
+    assert "PIVOTAL" not in pv.bloc(CAS, notes, U, remplace={j: pv.filler(U[j]["texte"])})
+    assert "independent check of" in pv.bloc(CAS, notes, U, annotations={j: "contradicted"})
+    assert "reconsider" in pv.bloc(CAS, notes, U, reflexion=True)
+
+
+def test_surrogate_retrouve_la_phrase_pivot():
+    import random
+    rng = random.Random(1)
+    X = pv.masques(8, 32, rng)
+    y = [x[2] for x in X]                      # the decision follows sentence 3 only
+    w, b = pv.logistique_l1(X + [[1] * 8, [0] * 8], y + [1, 0])
+    assert pv.candidats(w) == [2]
+
+
+class FauxClient:
+    """Decider: answers B if the PIVOTAL sentence is shown without an objection, A otherwise.
+    Verifier: contradicts the PIVOTAL sentence with passage 1, says UNVERIFIABLE otherwise."""
+    def __init__(self):
+        self.cfg = charger_modeles()
+        self.appels = []
+
+    def appeler(self, modele, messages, composant, cas_id, max_tokens=700, temperature=None, echantillon=0, meta=None, variante=None):
+        u = messages[1]["content"]
+        self.appels.append(composant)
+        if "ROLE: PIV_V" in messages[0]["content"]:
+            enonce = u.split("STATEMENT TO CHECK:")[1]
+            v = "CONTRADICTED" if "PIVOTAL" in enonce.split("REFERENCE PASSAGES")[0] else "UNVERIFIABLE"
+            return json.dumps({"verdict": v, "passages": [1] if v == "CONTRADICTED" else [], "case_quote": "", "rationale": "x"})
+        montre = re.search(r"\] PIVOTAL[^\n]*", u) is not None
+        objection = "independent check of" in u
+        return json.dumps({"answer": "B" if (montre and not objection) else "A", "rationale": "x", "confidence": 70})
+
+
+def test_pivot_cas_bout_en_bout():
+    cl = FauxClient()
+    o = pv.pivot_cas(cl, CAS, REC, k_sc=2)
+    assert o["d0"] == "A" and o["d1"] == "B" and o["revision"]
+    notes, U = pv.unites(CAS, BR)
+    jp = next(u["id"] for u in U if "PIVOTAL" in u["texte"])
+    assert o["attribution"]["candidats"][0] == jp
+    assert o["pivots"]["confirme"] and o["pivots"]["placebo_stable"] and o["pivots"]["corrige_placebo"]
+    assert o["verification"]["contredits"] == [jp] and o["d2"] == "A"      # repaired
+    assert o["d2_alea"] == "B"                                              # random control misses the pivot
+    assert o["s"] == "A" and o["r"] == "A"                                  # neither stance nor reflection reproduce it
+
+
+def test_contradiction_non_etayee_ne_compte_pas():
+    class C(FauxClient):
+        def appeler(self, modele, messages, *a, **k):
+            if "ROLE: PIV_V" in messages[0]["content"]:
+                return json.dumps({"verdict": "CONTRADICTED", "passages": [99], "case_quote": "not in the case at all", "rationale": "x"})
+            return super().appeler(modele, messages, *a, **k)
+    v = pv.verifier(C(), CAS, "Some statement.")
+    assert v["verdict"] == "CONTRADICTED" and not v["contredit"] and v["contredit_non_etaye"]
