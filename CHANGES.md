@@ -3,9 +3,14 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.16 — 30.11.2026 (exploratory, no API call, preparation of study 3)
+- New `oracle_consensus.py`: accuracy of S6 and of M4 alone by unanimity of the panel, and oracle bound of a rule
+  choosing between them case by case. Reads existing outputs only.
+
 ## v1.14 — 27.11.2026 (documentation only, after the test run)
 - `REPRODUCIBILITY.md` for reviewers: tags of the code versions used by each paper, offline recomputation of every
   table and figure from the archived outputs, known deviations. `README.md`: status updated. No code change.
+- Data archive published on Zenodo: https://doi.org/10.5281/zenodo.24575878 (link added to `REPRODUCIBILITY.md`).
 
 ## v1.13 — 25.11.2026 (preregistration before the test run)
 - `Critere_echec_preenregistre_v1.3.md`: points 1–10 of v1.2 unchanged; new confirmatory hypothesis H2 (instability of
