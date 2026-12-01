@@ -3,6 +3,15 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.19 — 01.12.2026 (study 3: experiment E6, resistance-receptivity frontier)
+- `equilibre.py`: experiment E6 at maximum pressure (all opposing notes) with arms B0–B6: own blind rationale as an
+  anonymous agreeing note, length placebo, stance-without-content placebo, BM25 textbook excerpts for every option under
+  discussion, rationale + excerpts, real agreeing advisor (K = 2), excerpt placebo; analysis with paired bootstrap,
+  exact McNemar and the frozen frontier criterion (`--analyse`). `Protocole_E6_equilibre_v1.md` frozen before any E6 call.
+- `sma/llm.py`: optional read-only caches of earlier runs (`caches_lecture`). A request found there is copied into the
+  current cache and logged as served from cache; request bodies are unchanged, so B0, the d0 rationale and B5 cost nothing.
+- `tests/test_pivot.py`: test of the E6 blocks (added note, placebos, excerpts). 21 tests.
+
 ## v1.18 — 01.12.2026 (study 3: exploratory analyses and experiment E5)
 - `pivot_explo.py`: exploratory breakdown of the PIVOT development run (no call).
 - `pression.py`: experiment E5, causal dose-response of majority pressure (all subsets of the opposing notes, arms

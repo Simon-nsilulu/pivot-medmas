@@ -96,3 +96,26 @@ def test_e5_sous_ensembles_et_renumerotation():
     s = list(pression.sous_ensembles(opp))
     assert [k for k, _ in s] == [1, 1, 1, 2, 2, 2, 3]
     assert [n["note"] for n in pression.renumeroter(s[3][1])] == [1, 2]
+
+
+def test_e6_blocs_ajout_placebo_et_extraits():
+    import equilibre as eq
+    notes, U = pv.unites(CAS, BR)
+    opp = eq.renumeroter([n for n in notes if n["option"] != "A"])
+    b0 = pv.bloc(CAS, opp, U)
+    phr = ["Fever and cough suggest pneumonia.", "Chest pain is atypical."]
+    n1, U1 = eq.ajouter_note(pv, U, opp, "A", phr, 1)
+    b1 = eq.bloc_notes(pv, CAS, n1, U1)
+    assert [n["note"] for n in n1] == [1, 2, 3] and n1[1]["option"] == "A"
+    assert "Note 2. A colleague favours option A" in b1 and "[S7] Fever and cough" in b1
+    for u in U:                                    # the opposing sentences keep their identifiers and text
+        if u["note"] is not None and any(U.index(u) in n["unites"] for n in opp):
+            assert f"[{u['id']}] {u['texte']}" in b0 and f"[{u['id']}] {u['texte']}" in b1
+    n2, U2 = eq.ajouter_note(pv, U, opp, eq.SENTINELLE, [pv.filler(p) for p in phr], 1)
+    b2 = eq.bloc_notes(pv, CAS, n2, U2)
+    assert eq.SENTINELLE not in b2 and "does not favour any option" in b2 and "pneumonia" not in b2.split("Note 2.")[1].split("Note 3.")[0]
+    assert abs(len(b2) - len(b1)) < 60             # length placebo of about the same size
+    E = [{"id": "x1", "livre": "Book", "texte": "Pneumonia presents with fever and productive cough.", "requete_option": "A"}]
+    assert "[E1] (Book) Pneumonia" in eq.bloc_extraits(pv, E)
+    pl = eq.bloc_extraits(pv, E, placebo=True)
+    assert "Pneumonia" not in pl and pl.startswith(eq.ENTETE_EXTRAITS)

@@ -7,7 +7,7 @@
   prompt hash, raw response, tokens, cost, latency, timestamp.
 - Spending limit: MAX_USD environment variable (default 10). The program stops before exceeding it.
 """
-import hashlib, json, os, time, threading
+import hashlib, json, os, shutil, time, threading
 from . import mock
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -30,8 +30,11 @@ class BudgetDepasse(Exception):
 
 
 class Client:
-    def __init__(self, dossier_sortie, simule=False, max_usd=None, config=None):
+    def __init__(self, dossier_sortie, simule=False, max_usd=None, config=None, caches_lecture=()):
         self.cfg = config or charger_modeles()
+        # v1.19: read-only caches of earlier runs (e.g. PIVOT, E5). A request found there is copied into this run's
+        # cache and logged as served from cache, so identical requests are never paid twice across experiments.
+        self.caches_lecture = [os.path.join(d, "cache") for d in caches_lecture if d]
         self.simule = simule
         self.max_usd = float(max_usd if max_usd is not None else os.environ.get("MAX_USD", 10))
         self.dossier = dossier_sortie
@@ -82,6 +85,13 @@ class Client:
             raise SystemExit(f"Model {modele} is not chosen yet in config/modeles.json (id = A_CHOISIR).")
         cle = empreinte(corps)
         fcache = os.path.join(self.cache_dir, cle[:2], cle + ".json")
+        if not os.path.exists(fcache):
+            for d in self.caches_lecture:
+                f2 = os.path.join(d, cle[:2], cle + ".json")
+                if os.path.exists(f2):
+                    os.makedirs(os.path.dirname(fcache), exist_ok=True)
+                    shutil.copyfile(f2, fcache)
+                    break
         if os.path.exists(fcache):
             rep = json.load(open(fcache, encoding="utf-8"))
             self._journaliser(cas_id, composant, modele, corps, cle, rep, depuis_cache=True, meta=meta)
