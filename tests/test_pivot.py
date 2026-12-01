@@ -88,3 +88,11 @@ def test_contradiction_non_etayee_ne_compte_pas():
             return super().appeler(modele, messages, *a, **k)
     v = pv.verifier(C(), CAS, "Some statement.")
     assert v["verdict"] == "CONTRADICTED" and not v["contredit"] and v["contredit_non_etaye"]
+
+
+def test_e5_sous_ensembles_et_renumerotation():
+    import pression
+    opp = [{"note": 2, "option": "B", "unites": [0]}, {"note": 3, "option": "C", "unites": [1]}, {"note": 1, "option": "B", "unites": [2]}]
+    s = list(pression.sous_ensembles(opp))
+    assert [k for k, _ in s] == [1, 1, 1, 2, 2, 2, 3]
+    assert [n["note"] for n in pression.renumeroter(s[3][1])] == [1, 2]

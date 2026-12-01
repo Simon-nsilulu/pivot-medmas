@@ -3,6 +3,12 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.18 — 01.12.2026 (study 3: exploratory analyses and experiment E5)
+- `pivot_explo.py`: exploratory breakdown of the PIVOT development run (no call).
+- `pression.py`: experiment E5, causal dose-response of majority pressure (all subsets of the opposing notes, arms
+  full and stance-only), with its analysis (`--analyse`). `Protocole_E5_pression_v1.md` frozen before any E5 call.
+- `tests/test_pivot.py`: test of the subset enumeration and renumbering.
+
 ## v1.17 — 30.11.2026 (study 3: PIVOT, before any call on the development set)
 - New `sma/pivot.py`: causal targeting of verification in inter-agent messages. The advisors' opinions become anonymous
   notes split into sentences; the decider (M4) answers blind and with the notes; on a revision, 32 random sentence
