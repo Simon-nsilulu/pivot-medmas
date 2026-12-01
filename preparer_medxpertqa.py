@@ -5,6 +5,7 @@ shift set: the files are therefore disjoint from medxpertqa_decalage.jsonl.
   python preparer_medxpertqa.py <path>/medagents-benchmark/data            -> donnees/medxpertqa_pilote.jsonl (50)
   python preparer_medxpertqa.py <path>/medagents-benchmark/data --tout     -> also medxpertqa_etalonnage (300) and medxpertqa_test (500)
   python preparer_medxpertqa.py <path>/medagents-benchmark/data --dev      -> medxpertqa_dev (300, study 3 PIVOT); the reserve is only counted
+  python preparer_medxpertqa.py <path>/medagents-benchmark/data --reserve  -> medxpertqa_reserve (study 3 confirmation, after the preregistration)
 Source files: data/medqa/test.jsonl and data/medxpertqa-r/test.jsonl of the repository at that commit."""
 import ast, hashlib, json, os, random, sys
 src = sys.argv[1]
@@ -48,3 +49,9 @@ if "--dev" in sys.argv:
     reserve = mx[1450:]
     print(f"Confirmatory reserve (not written): {len(reserve)} questions, "
           f"sha256 of their ids {hashlib.sha256(' '.join(str(x['realidx']) for x in reserve).encode()).hexdigest()}")
+if "--reserve" in sys.argv:
+    # study 3, confirmation (v1.20): the reserve is written only after the preregistration has been committed,
+    # tagged and pushed. The id hash printed here must equal the one recorded on 30.11.2026 (5d054721...).
+    reserve = mx[1450:]
+    print(f"Reserve ids sha256 {hashlib.sha256(' '.join(str(x['realidx']) for x in reserve).encode()).hexdigest()}")
+    ecrire(reserve, "medxpertqa_reserve.jsonl")

@@ -119,3 +119,22 @@ def test_e6_blocs_ajout_placebo_et_extraits():
     assert "[E1] (Book) Pneumonia" in eq.bloc_extraits(pv, E)
     pl = eq.bloc_extraits(pv, E, placebo=True)
     assert "Pneumonia" not in pl and pl.startswith(eq.ENTETE_EXTRAITS)
+
+
+def test_confirmation_holm_mcnemar_bootstrap():
+    import confirmation_analyse as ca
+    assert [round(x, 3) for x in ca.holm([0.01, 0.04, 0.03, 0.005])] == [0.03, 0.06, 0.06, 0.02]
+    assert abs(ca.mcnemar_unilateral(32, 50) - 0.0299) < 0.001          # development value of H4
+    assert ca.mcnemar_unilateral(0, 0) == 1.0
+    assert ca.p_sup([1, 1, 1, 1]) < 0.001 and ca.p_sup([-1, -1, 0, 0]) > 0.99
+
+
+def test_base_aveugle_memes_requetes_que_pivot():
+    import base_aveugle as ba
+    from sma.llm import Client
+    import tempfile
+    cl = Client(tempfile.mkdtemp(), simule=True, max_usd=1)
+    out = ba.base_cas(cl, pv, CAS, REC)
+    assert "d0" in out and [n["option"] for n in out["notes"]] == [n["option"] for n in pv.unites(CAS, BR)[0]]
+    comp = [json.loads(l)["composant"] for l in open(cl.journal, encoding="utf-8")]
+    assert comp[0] == "PIV_D_aveugle" and (out["d1"] == out["d0"] or "PIV_D_complet" in comp)

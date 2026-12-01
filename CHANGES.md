@@ -3,6 +3,17 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.20 — 01.12.2026 (study 3: confirmation on the reserve, before the reserve is written)
+- `Preenregistrement_confirmation_v1.md`: four primary one-sided hypotheses (H1–H4, Holm), secondary analyses,
+  exclusions, budget; frozen and pushed with the tag `confirmation-v1` before the reserve file exists.
+- `preparer_medxpertqa.py --reserve`: writes `medxpertqa_reserve.jsonl` (411 questions) and prints the id hash to compare
+  with the one recorded on 30.11.2026.
+- `base_aveugle.py`: blind decision d0 and decision with all notes d1, byte-identical requests to pivot.py, output in
+  the PIVOT record format so that `pression.py` and `equilibre.py` run unchanged.
+- `confirmation_analyse.py`: the preregistered analysis (no call). Applied to the development data as a code check, it
+  reproduces the development figures (H1 +17.9, H2 +27.1, H3 +41.2 / −14.9 points, H4 36.0 % vs 45.7 %).
+- `tests/test_pivot.py`: tests of Holm, exact McNemar, bootstrap p-value and of the blind-baseline requests. 23 tests.
+
 ## v1.19 — 01.12.2026 (study 3: experiment E6, resistance-receptivity frontier)
 - `equilibre.py`: experiment E6 at maximum pressure (all opposing notes) with arms B0–B6: own blind rationale as an
   anonymous agreeing note, length placebo, stance-without-content placebo, BM25 textbook excerpts for every option under
