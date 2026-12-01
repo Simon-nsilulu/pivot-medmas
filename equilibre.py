@@ -244,7 +244,9 @@ def main():
         if not (os.path.exists(fr) and os.path.exists(fp)):
             continue
         piv = json.load(open(fp, encoding="utf-8"))
-        if sum(n["option"] != piv["d0"] for n in piv.get("notes", [])) >= 2:
+        # v1.20.1: a case whose blind decision d0 could not be read is excluded (preregistration, section 7);
+        # before this fix such a case counted every note as opposing and crashed the excerpt retrieval (KeyError: None).
+        if piv.get("d0") and sum(n["option"] != piv["d0"] for n in piv.get("notes", [])) >= 2:
             fx = os.path.join(a.pression, "cas", c["id"] + ".json") if a.pression else ""
             pres = json.load(open(fx, encoding="utf-8")) if fx and os.path.exists(fx) else None
             a_faire.append((c, json.load(open(fr, encoding="utf-8")), piv, pres))

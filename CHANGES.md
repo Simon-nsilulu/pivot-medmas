@@ -3,6 +3,13 @@
 All changes below were made after the MedQA pilot (50 questions, 19.11.2026) and before any run on the calibration or test
 sets. They must be reported in the paper as pilot-driven adjustments.
 
+## v1.20.1 — 01.12.2026 (fix during the confirmation run, declared as a deviation)
+- `equilibre.py`: cases whose blind decision d0 is unreadable are skipped, as section 7 of the preregistration already
+  requires for the analysis. Before the fix, such a case was treated as having every note opposed to d0 and stopped the
+  run at the excerpt retrieval (`KeyError: None`) after 180 of 250 cases. No decision already computed is changed; the
+  frozen analysis (`confirmation_analyse.py`) already excluded these cases. `pression.py` computed E5 conditions for
+  them too; they are excluded by the analysis in the same way.
+
 ## v1.20 — 01.12.2026 (study 3: confirmation on the reserve, before the reserve is written)
 - `Preenregistrement_confirmation_v1.md`: four primary one-sided hypotheses (H1–H4, Holm), secondary analyses,
   exclusions, budget; frozen and pushed with the tag `confirmation-v1` before the reserve file exists.
